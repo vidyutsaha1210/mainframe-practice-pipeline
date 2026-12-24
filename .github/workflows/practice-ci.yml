@@ -1,0 +1,20 @@
+name: practice-ci
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GnuCOBOL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gnucobol4
+      - name: Compile
+        run: sh scripts/compile.sh
+      - name: Test
+        run: sh scripts/test.sh
+      - name: Package
+        run: sh scripts/package.sh "r${GITHUB_RUN_NUMBER}-${GITHUB_SHA}"

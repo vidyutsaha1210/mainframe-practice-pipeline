@@ -1,0 +1,40 @@
+name: practice-deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write           # only to update the test-env branch
+concurrency: practice-env
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GnuCOBOL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gnucobol4
+      - name: Compile
+        run: sh scripts/compile.sh
+      - name: Test
+        run: sh scripts/test.sh
+      - name: Package
+        run: sh scripts/package.sh "r${GITHUB_RUN_NUMBER}-${GITHUB_SHA}"
+      - name: Open the test environment
+        run: |
+          git config user.name "practice-pipeline"
+          git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code origin test-env >/dev/null; then
+            git fetch --quiet origin test-env
+            git worktree add --quiet env -B test-env FETCH_HEAD
+          else
+            git worktree add --quiet --detach env
+            git -C env checkout --quiet --orphan test-env
+            git -C env rm -rq --cached .
+            git -C env clean -fdxq
+          fi
+      - name: Deploy
+        run: sh scripts/deploy.sh env
+      - name: Save the test environment
+        run: |
+          git -C env add -A -f
+          git -C env commit --quiet -m "Deploy by run ${GITHUB_RUN_NUMBER}"
+          git -C env push --quiet origin test-env
