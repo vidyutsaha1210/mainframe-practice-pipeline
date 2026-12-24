@@ -17,3 +17,5 @@ GitHub-hosted runners are free for public repositories; private ones use your pl
 ## What this does not show
 GnuCOBOL is not IBM Enterprise COBOL. There is no z/OS, JCL, EBCDIC data, Db2 or CICS here, so a pass proves nothing about
 your mainframe. For the real thing use the connect starter kit: IBM DBB builds and Wazi Deploy deploys on your z/OS.
+
+Practice change run on 24 Dec 2026.
